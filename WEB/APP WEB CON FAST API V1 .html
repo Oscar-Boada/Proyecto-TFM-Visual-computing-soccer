@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8"><title>SoccerVisual AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white p-8">
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-green-400">SOCCER_VISUAL <span class="text-white text-sm">TFM AI</span></h1>
+        <button onclick="startAnalysis()" class="bg-green-600 hover:bg-green-500 px-6 py-2 rounded-lg font-bold">Iniciar Análisis de Video</button>
+    </div>
+
+    <div class="grid grid-cols-12 gap-6">
+        <div class="col-span-3 bg-slate-800 p-4 rounded-xl border border-slate-700">
+            <h2 class="text-slate-400 mb-4 uppercase text-xs font-bold">Rendimiento en Tiempo Real</h2>
+            <ul id="player-list" class="space-y-3">
+                </ul>
+        </div>
+        <div class="col-span-9 bg-black rounded-xl border border-slate-700 h-[500px] flex items-center justify-center">
+            <p class="text-slate-500">Video Placeholder / Stream</p>
+        </div>
+    </div>
+
+    <script>
+        async function startAnalysis() {
+            alert("El servidor ha comenzado a procesar el video. Los datos aparecerán en unos momentos.");
+            await fetch('/run-analysis', {method: 'POST'});
+        }
+
+        async function updateDashboard() {
+            const res = await fetch('/api/stats');
+            const data = await res.json();
+            const list = document.getElementById('player-list');
+            list.innerHTML = data.map(p => `
+                <li class="p-3 bg-slate-700 rounded-lg border-l-4 ${p.team === 'Equipo_0' ? 'border-blue-500' : 'border-red-500'}">
+                    <div class="flex justify-between font-bold"><span>ID: #${p.track_id}</span><span>${p.velocidad_max.toFixed(1)} km/h</span></div>
+                    <div class="text-[10px] text-slate-400">Distancia: ${p.distancia_total.toFixed(1)} m</div>
+                </li>
+            `).join('');
+        }
+        setInterval(updateDashboard, 3000);
+    </script>
+</body>
+</html>

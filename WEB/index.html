@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoccerAnalytics AI - TFM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white font-sans">
+
+    <header class="p-4 border-b border-slate-700 flex justify-between items-center bg-slate-800">
+        <h1 class="text-xl font-bold text-green-400">SOCCER<span class="text-white">VISUAL_AI</span></h1>
+        <span class="text-xs bg-slate-700 px-3 py-1 rounded-full uppercase tracking-widest">TFM - Master Analysis</span>
+    </header>
+
+    <main class="p-6 grid grid-cols-12 gap-6">
+        
+        <div class="col-span-3 space-y-4">
+            <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+                <h2 class="text-sm text-slate-400 mb-2">Posesión Estimada</h2>
+                <div class="flex items-center justify-between text-2xl font-bold">
+                    <span class="text-blue-400">Local: 54%</span>
+                    <span class="text-red-400">Vis: 46%</span>
+                </div>
+            </div>
+            
+            <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 h-96 overflow-y-auto">
+                <h2 class="text-sm text-slate-400 mb-4">Jugadores Detectados (Tracking)</h2>
+                <ul id="player-list" class="space-y-2">
+                    <li class="flex justify-between p-2 bg-slate-700 rounded text-xs">
+                        <span>ID: #01 (Local)</span>
+                        <span class="text-green-400">7.2 km/h</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-span-9">
+            <div class="relative bg-black rounded-2xl overflow-hidden border-2 border-slate-700 shadow-2xl">
+                <video id="main-video" class="w-full h-auto" controls>
+                    <source src="../data/output_video.mp4" type="video/mp4">
+                    Tu navegador no soporta video.
+                </video>
+                
+                <div class="absolute top-4 left-4 bg-black/60 p-2 rounded text-xs">
+                    Live Feed: <span class="text-green-500 font-mono">YOLOv8 + ByteTrack Active</span>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Aquí conectaremos la lógica más adelante
+        console.log("Interface Ready");
+    </script>
+</body>
+</html>

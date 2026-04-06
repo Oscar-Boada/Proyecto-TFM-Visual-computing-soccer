@@ -1,0 +1,23 @@
+# Modelos de IA (archivos grandes)
+Models/
+*.pt
+*.pth
+
+# Videos
+Videos/
+
+# Datos generados
+DATA/Final/
+*.csv
+
+# Python
+__pycache__/
+*.pyc
+.env
+
+# VS Code
+.vscode/
+
+# Archivos temporales
+current_video.txt
+homography_points.json

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>SoccerVisual AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white p-6">
+
+<div class="flex justify-between items-center mb-6">
+    <div>
+        <h1 class="text-3xl font-bold text-green-400">SOCCER_VISUAL <span class="text-white text-sm font-normal">TFM AI</span></h1>
+        <p class="text-slate-500 text-xs mt-1">Con Compensación de Cámara Activa</p>
+    </div>
+    <div class="text-xs px-4 py-2 rounded-lg bg-slate-800 border border-slate-700">
+        Estado: <span id="status-text" class="text-slate-400">Esperando video...</span>
+    </div>
+</div>
+
+<div class="bg-slate-800 border border-slate-700 rounded-xl p-5 mb-5">
+    <h2 class="text-green-400 font-bold text-sm uppercase mb-3">Paso 1 — Sube tu video</h2>
+    <div class="flex items-center gap-4">
+        <input type="file" id="video-input" accept="video/*" class="text-sm text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-green-600 file:text-white file:cursor-pointer">
+        <button onclick="subirVideo()" id="btn-subir" class="bg-green-600 hover:bg-green-500 px-5 py-2 rounded-lg font-bold text-sm">Subir video</button>
+        <span id="upload-status" class="text-slate-500 text-xs"></span>
+    </div>
+</div>
+
+<div id="step-analysis" class="opacity-40 pointer-events-none">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-green-400 font-bold text-sm uppercase">Paso 2 — Análisis y resultados</h2>
+        <button id="btn-analisis" onclick="startAnalysis()" class="bg-green-600 hover:bg-green-500 px-6 py-2 rounded-lg font-bold text-sm">Iniciar Análisis de Video</button>
+    </div>
+
+    <div id="progress-container" class="hidden mb-4 bg-slate-800 border border-slate-700 rounded-xl p-4">
+        <div class="flex justify-between text-xs text-slate-400 mb-2">
+            <span id="progress-msg">Procesando...</span>
+            <span id="progress-pct">0%</span>
+        </div>
+        <div class="w-full bg-slate-700 rounded-full h-3">
+            <div id="progress-bar" class="bg-green-500 h-3 rounded-full transition-all duration-500" style="width:0%"></div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-12 gap-5">
+        <div class="col-span-4 bg-slate-800 p-4 rounded-xl border border-slate-700 max-h-[500px] overflow-y-auto">
+            <h3 class="text-slate-400 uppercase text-xs font-bold mb-3">Rendimiento por jugador</h3>
+            <ul id="player-list" class="space-y-2"><li class="text-slate-500 text-xs">Esperando análisis...</li></ul>
+        </div>
+        <div class="col-span-8 bg-black rounded-xl border border-slate-700 min-h-[500px] flex flex-col items-center justify-center">
+            <div class="animate-pulse text-green-500 mb-2 font-mono">● Motor AI Operativo</div>
+            <p class="text-slate-500 text-sm text-center max-w-md">El motor de IA está calculando trayectorias, velocidades y compensando el movimiento de la cámara VEO en segundo plano.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+const API = 'http://127.0.0.1:8000';
+let progressInterval = null;
+
+async function subirVideo() {
+    const input = document.getElementById('video-input');
+    if (!input.files.length) return alert('Selecciona un video.');
+    const btn = document.getElementById('btn-subir');
+    const formData = new FormData();
+    formData.append('file', input.files[0]);
+
+    btn.textContent = 'Subiendo...'; btn.disabled = true;
+    document.getElementById('status-text').textContent = 'Subiendo...';
+
+    try {
+        await fetch(`${API}/upload-video`, { method:'POST', body: formData });
+        document.getElementById('upload-status').textContent = `✅ Listo`;
+        document.getElementById('status-text').textContent = 'Video cargado';
+        document.getElementById('step-analysis').classList.remove('opacity-40','pointer-events-none');
+    } catch(e) { alert('Error al subir'); }
+    btn.textContent = 'Subir video'; btn.disabled = false;
+}
+
+async function startAnalysis() {
+    const btn = document.getElementById('btn-analisis');
+    btn.textContent = 'Procesando...'; btn.disabled = true;
+    document.getElementById('progress-container').classList.remove('hidden');
+
+    try {
+        await fetch(`${API}/run-analysis`, { method:'POST' });
+        progressInterval = setInterval(async () => {
+            const res = await fetch(`${API}/analysis-progress`);
+            const data = await res.json();
+            document.getElementById('progress-bar').style.width = data.pct + '%';
+            document.getElementById('progress-pct').textContent = data.pct + '%';
+            document.getElementById('progress-msg').textContent = data.msg;
+
+            if (data.ready) {
+                clearInterval(progressInterval);
+                btn.textContent = 'Completado';
+                document.getElementById('status-text').textContent = 'Análisis finalizado';
+            }
+        }, 5000);
+    } catch(e) { alert('Error al iniciar'); }
+}
+
+async function updateDashboard() {
+    try {
+        const res = await fetch(`${API}/api/stats`);
+        const data = await res.json();
+        if (!data.length) return;
+        
+        document.getElementById('player-list').innerHTML = data.map(p => `
+            <li class="p-3 bg-slate-700 rounded-lg border-l-4 ${p.team === 'Equipo_0' ? 'border-blue-500' : 'border-red-500'}">
+                <div class="flex justify-between font-bold text-sm">
+                    <span>ID: #${p.track_id}</span>
+                    <span class="text-green-400">${p.velocidad_max.toFixed(1)} km/h</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-1">Distancia: ${p.distancia_total} m</div>
+            </li>`).join('');
+    } catch(e) {}
+}
+setInterval(updateDashboard, 5000);
+</script>
+</body>
+</html>
